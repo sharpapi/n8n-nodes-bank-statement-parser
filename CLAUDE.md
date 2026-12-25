@@ -33,7 +33,7 @@ npm run build
 ## Code shared with the sibling repositories
 
 `nodes/shared/` (except `Config.ts`), the credential icons, `copy-codex.mjs`, `eslint.config.mjs`,
-`tsconfig.json`, `index.js`, `LICENSE.md`, `.github/workflows/` and every file in
+`tsconfig.json`, `index.js`, `LICENSE.md`, `.github/workflows/ci.yml` and every file in
 `tests/` except `helpers/node.mts`, `package-invariants.test.mts` and
 `bank-statement-parser.test.mts` are byte-identical across all SharpAPI node
 repositories. Change them in every repository or in none.
@@ -71,7 +71,7 @@ test and the node pass too, with the invoice parser 1.0.1 installed beside it
 from npm. **Not yet run against the live
 API.**
 
-First release: `package.json` says 0.1.0, so choose *major* in `npm run release`
-to publish 1.0.0. npm can only attach a trusted publisher to a package that
-exists, so the first publish needs an `NPM_TOKEN` repository secret. Afterwards
-configure the trusted publisher and delete the secret.
+Releasing: `GITHUB_TOKEN=$(gh auth token) npm run release` bumps, tags and pushes,
+and the tag makes `publish.yml` publish to npm with provenance. 1.0.0 still used an
+npm token. From 1.0.1 on there is none: npm must have this repository's
+`publish.yml` as the package's trusted publisher, with *allow `npm publish`* ticked.

@@ -34,10 +34,6 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Release
-        # With a trusted publisher configured, NPM_TOKEN stays unset and npm
-        # authenticates through OIDC.
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc; fi
-          npm run release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm authenticates through OIDC, with this workflow as the package's
+        # trusted publisher.
+        run: npm run release
