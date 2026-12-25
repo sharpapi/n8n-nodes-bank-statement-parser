@@ -1,0 +1,193 @@
+{
+  "name": "Bank statements from Gmail to Google Sheets",
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -260
+      ],
+      "parameters": {
+        "content": "## Bank statements from Gmail to Google Sheets\n1. **New statement email**: set the sender your bank uses. The first attachment is parsed.\n2. **Append transactions**: pick a spreadsheet and sheet. The columns are created from the first statement.\n3. **Tell the team**: pick a Slack channel. It is told once per run when the balances do not add up.",
+        "height": 200,
+        "width": 620
+      }
+    },
+    {
+      "id": "gmail",
+      "name": "New statement email",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment",
+          "sender": "statements@your-bank.example"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      }
+    },
+    {
+      "id": "sharpapi",
+      "name": "Bank Statement Parser",
+      "type": "@sharpapi/n8n-nodes-bank-statement-parser.sharpApiBankStatementParser",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "inputType": "binary",
+        "binaryPropertyName": "attachment_0",
+        "options": {
+          "output": "transactions"
+        }
+      }
+    },
+    {
+      "id": "sheets",
+      "name": "Append transactions",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        -100
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "if",
+      "name": "Balances do not add up?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "condition",
+              "leftValue": "={{ $json.statement_balanced === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "slack",
+      "name": "Tell the team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=The statement for {{ $json.statement_iban }}, {{ $json.statement_period_from }} to {{ $json.statement_period_to }}, does not add up. Please check it by hand.",
+        "otherOptions": {}
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "New statement email": {
+      "main": [
+        [
+          {
+            "node": "Bank Statement Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bank Statement Parser": {
+      "main": [
+        [
+          {
+            "node": "Append transactions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Balances do not add up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Balances do not add up?": {
+      "main": [
+        [
+          {
+            "node": "Tell the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

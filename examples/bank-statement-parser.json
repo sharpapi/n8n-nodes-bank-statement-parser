@@ -1,0 +1,65 @@
+{
+  "name": "SharpAPI Bank Statement Parser example",
+  "nodes": [
+    {
+      "id": "form",
+      "name": "Upload form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "94df2b77-cdcc-48e1-a543-30dfde906c27",
+      "parameters": {
+        "formTitle": "Parse a bank statement",
+        "formDescription": "Upload a statement to get every transaction as its own row.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Statement",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf, .jpg, .jpeg, .png, .tif, .tiff, .csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sharpapi",
+      "name": "Bank Statement Parser",
+      "type": "@sharpapi/n8n-nodes-bank-statement-parser.sharpApiBankStatementParser",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "binaryPropertyName": "Statement",
+        "options": {
+          "output": "transactions"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Upload form": {
+      "main": [
+        [
+          {
+            "node": "Bank Statement Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,33 @@
+{
+	"node": "@sharpapi/n8n-nodes-bank-statement-parser.sharpApiBankStatementParser",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Finance & Accounting"
+	],
+	"alias": [
+		"Bank Statement",
+		"Statement",
+		"Transactions",
+		"Bank",
+		"Reconciliation",
+		"Bookkeeping",
+		"Accounting",
+		"Expenses",
+		"OCR",
+		"CSV",
+		"SharpAPI"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://sharpapi.com/documentation"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://sharpapi.com/documentation"
+			}
+		]
+	}
+}
