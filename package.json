@@ -1,6 +1,6 @@
 {
   "name": "@sharpapi/n8n-nodes-bank-statement-parser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "n8n community node for SharpAPI: turn PDF, scanned and CSV bank statements into categorized transactions with a balance check",
   "keywords": [
     "n8n-community-node-package",
